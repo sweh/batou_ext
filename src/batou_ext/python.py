@@ -1,4 +1,5 @@
 import json
+import time
 import os.path
 import shlex
 from glob import glob
@@ -92,8 +93,9 @@ class VirtualEnvRequirements(Component):
         self += self.venv
 
     def verify(self):
-        self.assert_no_changes()
-        self.parent.assert_no_changes()
+        for req_path in self.requirements_paths:
+            req_mtime = os.lstat(req_path).st_mtime
+            assert req_mtime <= time.time() - 10 * 60
 
     def update(self):
         if self.pre_run_script_path:
